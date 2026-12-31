@@ -47,12 +47,37 @@
     const entry = { pc, videoSender: videoTx.sender, audioSender: audioTx.sender, remoteStream: new MediaStream(), makingOffer: false, pendingCandidates: [] };
     state.peers.set(id, entry);
 
-    pc.ontrack = event => {
-      const track = event.track;
-      if (!entry.remoteStream.getTracks().some(t => t.id === track.id)) entry.remoteStream.addTrack(track);
-      track.onunmute = () => displayRemote(entry.remoteStream);
-      displayRemote(entry.remoteStream);
-    };
+   pc.ontrack = async (event) => {
+    const remoteVideo = document.getElementById("remoteVideo");
+
+    if (event.streams && event.streams[0]) {
+        remoteVideo.srcObject = event.streams[0];
+    } else {
+        let stream = remoteVideo.srcObject;
+
+        if (!stream) {
+            stream = new MediaStream();
+            remoteVideo.srcObject = stream;
+        }
+
+        if (!stream.getTracks().some(t => t.id === event.track.id)) {
+            stream.addTrack(event.track);
+        }
+    }
+
+    remoteVideo.muted = true;
+    remoteVideo.autoplay = true;
+    remoteVideo.playsInline = true;
+    remoteVideo.style.display = "block";
+
+    document.getElementById("emptyStage")?.classList.add("hidden");
+
+    try {
+        await remoteVideo.play();
+    } catch (error) {
+        console.error("Lecture distante impossible :", error);
+    }
+}; 
     pc.onicecandidate = event => {
       if (event.candidate) socket.emit('signal', { to: id, data: { candidate: event.candidate } });
     };
