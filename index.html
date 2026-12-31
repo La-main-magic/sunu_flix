@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07110d">
+  <meta name="description" content="Sunu Flix — crée un salon privé et partage ton écran avec tes proches.">
+  <title>Sunu Flix — Regarder ensemble</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Sunu Flix accueil">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>SUNU<span class="brand-light">FLIX</span></span>
+    </a>
+    <div class="top-note"><span class="live-dot"></span> TON CINÉMA, ENSEMBLE</div>
+    <div class="flag" aria-label="Couleurs du Sénégal"><i></i><i></i><i></i></div>
+  </header>
+
+  <main>
+    <section id="welcome" class="welcome-wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> LE PLAISIR DE REGARDER ENSEMBLE</div>
+        <h1>Le cinéma est<br>meilleur <span>ensemble.</span></h1>
+        <p class="hero-text">Crée ton salon, invite tes amis et partage ton écran en direct. Simplement, où que vous soyez.</p>
+        <div class="hero-points">
+          <span><b>✦</b> Salons privés</span><span><b>✦</b> Partage en direct</span><span><b>✦</b> Chat intégré</span>
+        </div>
+      </div>
+      <div class="entry-card">
+        <div class="card-topline"><span class="mini-logo">SF</span><span class="private-label"><span></span> ESPACE PRIVÉ</span></div>
+        <h2>On se retrouve ?</h2>
+        <p class="card-subtitle">Entre ton pseudo pour commencer.</p>
+        <label class="field-label" for="displayName">TON PSEUDO</label>
+        <input id="displayName" class="field" maxlength="22" placeholder="Ex. Awa" autocomplete="nickname">
+        <button id="createBtn" class="btn btn-primary" type="button"><span>＋</span> Créer un salon <span class="btn-arrow">→</span></button>
+        <div class="or-divider"><span></span> OU REJOINDRE <span></span></div>
+        <label class="field-label" for="roomCode">CODE DU SALON</label>
+        <div class="join-row"><input id="roomCode" class="field code-field" maxlength="8" placeholder="ABC123" autocomplete="off"><button id="joinBtn" class="btn btn-secondary" type="button">Rejoindre <span>→</span></button></div>
+        <p id="welcomeError" class="error-text" role="alert"></p>
+        <div class="card-foot"><span class="lock-icon">⌑</span> Jusqu'à 8 personnes dans un salon</div>
+      </div>
+      <div class="hero-bottom"><span class="bottom-line"></span><span>FAIT AVEC <b>♥</b> AU SÉNÉGAL</span><span class="bottom-line"></span></div>
+    </section>
+
+    <section id="room" class="room-layout hidden">
+      <div class="room-main">
+        <div class="room-heading">
+          <div><div class="eyebrow"><span class="live-dot"></span> SALON PRIVÉ</div><h2>Votre séance</h2></div>
+          <div class="room-code-box"><span>CODE DU SALON</span><strong id="roomCodeLabel">------</strong><button id="copyBtn" type="button" class="copy-btn">Copier le lien</button></div>
+        </div>
+        <div class="stage" id="stage">
+          <div id="emptyStage" class="empty-stage"><div class="screen-icon"><span>▶</span></div><h3>Votre écran partagé apparaîtra ici</h3><p>Lance le partage pour commencer votre séance ensemble.</p><div class="stage-hint">ASTUCE · UTILISE LE MODE PLEIN ÉCRAN POUR PLUS DE CONFORT</div></div>
+          <video id="remoteVideo" autoplay playsinline></video>
+          <video id="localPreview" autoplay muted playsinline></video>
+          <div id="remoteLabel" class="video-label hidden"><span class="live-dot"></span> ÉCRAN PARTAGÉ</div>
+          <div id="localLabel" class="local-label hidden">APERÇU LOCAL</div>
+          <button id="fullscreenBtn" class="fullscreen-btn" type="button" title="Plein écran" aria-label="Plein écran">⛶</button>
+        </div>
+        <div class="stage-controls">
+          <div class="status-wrap"><span id="statusDot" class="status-dot"></span><span id="connectionStatus" class="status">En attente</span></div>
+          <div class="control-actions"><button id="shareBtn" class="btn btn-primary share-button" type="button"><span>▣</span> Partager mon écran</button><button id="stopBtn" class="btn btn-stop" type="button" disabled>■ Arrêter</button></div>
+        </div>
+        <div class="share-note">Pour partager le son d'un onglet, sélectionne un onglet Chrome et coche « Partager l'audio » si l'option est proposée.</div>
+      </div>
+      <aside class="side-panel">
+        <div class="side-section participants-section"><div class="side-title"><h3>Participants</h3><span id="participantCount" class="count-pill">1</span></div><div id="participantsList" class="participants-list"></div></div>
+        <div class="side-divider"></div>
+        <div class="chat-section"><div class="side-title"><h3>Discussion</h3><span class="chat-online"><i></i> EN DIRECT</span></div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Les messages apparaîtront ici.<br><span>Dis bonjour à tes amis 👋</span></div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="500" placeholder="Écrire un message…" autocomplete="off"><button type="submit" aria-label="Envoyer">➤</button></form></div>
+        <div class="side-bottom"><button id="leaveBtn" class="leave-btn" type="button">← Quitter le salon</button></div>
+      </aside>
+      <p id="diagnosticText" class="diagnostic">Connexion sécurisée au salon.</p>
+    </section>
+  </main>
+  <footer class="footer"><span>© 2026 SUNU FLIX</span><span>ENSEMBLE, C'EST MIEUX <b>♥</b></span><span class="footer-colors"><i></i><i></i><i></i></span></footer>
+</body>
+</html>
