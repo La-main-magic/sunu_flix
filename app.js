@@ -4,7 +4,18 @@
   const socket = io({ transports: ['websocket', 'polling'] });
   const state = { code: null, self: null, peers: new Map(), stream: null, iceServers: [] };
   const fallbackIce = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
-  const rtcConfig = () => ({ iceServers: state.iceServers.length ? state.iceServers : fallbackIce, bundlePolicy: 'max-bundle' });
+ const rtcConfig = {
+    iceServers: [
+        {
+            urls: "stun:stun.l.google.com:19302"
+        },
+        {
+            urls: "stun:stun1.l.google.com:19302"
+        }
+    ],
+    iceCandidatePoolSize: 10,
+    bundlePolicy: "max-bundle"
+};
 
   function setStatus(text, kind = '') {
     $('connectionStatus').textContent = text;
